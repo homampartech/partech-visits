@@ -1,5 +1,5 @@
 /* Offline shell for the PARTECH visits app. Data requests to Supabase always go to the network. */
-const CACHE = "ptv-v11";
+const CACHE = "ptv-v12";
 
 // push notifications (quote follow-up reminders)
 self.addEventListener("push", e => {
@@ -27,7 +27,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => { const old = keys.filter(k => k !== CACHE); return Promise.all(old.map(k => caches.delete(k))).then(() => old.length); })
+      .then(keys => { const old = keys.filter(k => k.startsWith("ptv-") && k !== CACHE); /* the suppliers app (sup-*) shares this site: never delete its cache */ return Promise.all(old.map(k => caches.delete(k))).then(() => old.length); })
       .then(n => self.clients.claim().then(() => n))
       // an older version was replaced: tell open pages so they show the "update available" bar (nobody loses what they are typing)
       .then(n => n ? self.clients.matchAll({ type: "window" }).then(list => list.forEach(c => { try { c.postMessage({ type: "sw-updated" }); } catch (_) {} })) : null)
@@ -39,6 +39,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.hostname.endsWith("supabase.co") || url.hostname.endsWith("supabase.in")) return;
   if (url.searchParams.has("u")) return; // update checks always go to the network and are never cached
+  if (url.pathname.includes("/suppliers/")) return; // the suppliers app has its own offline worker: never store its page as this app's page
 
   // the page itself: newest version when online, cached copy when offline
   if (req.mode === "navigate") {
