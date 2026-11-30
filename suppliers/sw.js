@@ -1,6 +1,6 @@
-/* Offline shell for the suppliers survey app. Supabase data always goes to the network; the page keeps its own copy of the list. */
-const CACHE = "sup-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "../icon-192.png", "../icon-512.png", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"];
+﻿/* Offline shell for the suppliers survey app. Supabase data always goes to the network; the page keeps its own copy of the list. */
+const CACHE = "sup-v2";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -25,3 +25,4 @@ self.addEventListener("fetch", e => {
     return res;
   })));
 });
+

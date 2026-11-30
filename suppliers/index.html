@@ -1,24 +1,24 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#ea580c">
 <title>موردو الجملة</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../icon-192.png">
-<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الموردون">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#8e8e93;--sep:#e5e5ea;--fill:#e9e9ee;--blue:#007aff;--blue-s:#e5f0ff;--green:#34c759;--green-s:#e3f7e8;--red:#ff3b30;--red-s:#ffe9e7;--orange:#ff9500;--orange-s:#fff2dd}
+:root{--bg:#f6f1ec;--card:#fff;--ink:#1c1c1e;--mut:#8e8e93;--sep:#e8ded4;--fill:#ece4dc;--blue:#ea580c;--blue-s:#ffe9db;--green:#34c759;--green-s:#e3f7e8;--red:#ff3b30;--red-s:#ffe9e7;--orange:#d9a400;--orange-s:#fff6d6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,sans-serif;line-height:1.45;padding-bottom:110px;font-size:16px}
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
 [hidden]{display:none!important}
-header{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.92);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:10px 16px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+header{position:sticky;top:0;z-index:5;background:rgba(246,241,236,.92);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:10px 16px 8px;padding-top:max(10px,env(safe-area-inset-top))}
 .hrow{display:flex;align-items:center;gap:8px}
-h1{font-size:26px;font-weight:700;margin:0;flex:1;letter-spacing:-.3px}
+h1{font-size:26px;font-weight:700;margin:0;flex:1;letter-spacing:-.3px;color:#9a3412}
 #sync{font-size:12px;color:var(--mut);margin:2px 0 8px;min-height:16px}
 #sync.off{color:var(--orange)}#sync.err{color:var(--red)}
 .search{width:100%;border:0;background:var(--fill);border-radius:10px;padding:9px 12px;outline:none;margin-bottom:8px}
@@ -38,12 +38,12 @@ main{padding:0 16px;max-width:720px;margin:0 auto}
 .csub{font-size:13px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .tag{font-size:12px;background:var(--bg);border-radius:6px;padding:2px 7px}
-.tag.g{background:var(--green-s);color:#1f7a3a}.tag.r{background:var(--red-s);color:#b3261e}.tag.o{background:var(--orange-s);color:#8a5a00}.tag.b{background:var(--blue-s);color:#0058b8}
+.tag.g{background:var(--green-s);color:#1f7a3a}.tag.r{background:var(--red-s);color:#b3261e}.tag.o{background:var(--orange-s);color:#8a5a00}.tag.b{background:var(--blue-s);color:#9a3412}
 .acts{display:flex;gap:6px;margin-top:10px}
 .acts a,.acts button{flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-size:14px;text-decoration:none;background:var(--bg);color:var(--blue);border:0;cursor:pointer}
 .acts a.p{background:var(--blue);color:#fff}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
-.fab{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:6;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:600;box-shadow:0 6px 20px rgba(0,122,255,.35);cursor:pointer}
+.fab{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:6;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:600;box-shadow:0 6px 20px rgba(234,88,12,.35);cursor:pointer}
 .tools{display:flex;gap:8px;margin:18px 0}.tools button{flex:1;padding:11px;background:var(--card);color:var(--blue);border:0;border-radius:12px;cursor:pointer;font-size:15px}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -99,7 +99,7 @@ textarea.inp{min-height:80px;resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-11-30.2";
+const APP_VERSION="2026-11-30.3";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -166,7 +166,7 @@ async function boot(){
   if(sess){S.email=String(sess.user.email||"").toLowerCase();start();} else showLogin();
 }
 function showLogin(msg){
-  $("#app").innerHTML='<form class="login" id="lg"><img src="../icon-192.png" alt=""><h1 style="margin:12px 0 4px">موردو الجملة</h1><p class="info">نفس حساب تطبيق زيارات بارتك.</p>'
+  $("#app").innerHTML='<form class="login" id="lg"><img src="icon-192.png" alt=""><h1 style="margin:12px 0 4px">موردو الجملة</h1><p class="info">نفس حساب تطبيق زيارات بارتك.</p>'
    +'<input class="inp" id="lg-e" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" required><input class="inp" id="lg-p" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" required>'
    +'<div class="err" id="lg-err"'+(msg?'':' hidden')+'>'+esc(msg||"")+'</div><button class="btn p w" style="margin-top:12px;padding:12px" id="lg-b">تسجيل الدخول</button></form>';
   $("#lg").addEventListener("submit",async e=>{e.preventDefault();const b=$("#lg-b"),er=$("#lg-err");b.disabled=true;b.textContent="جارٍ الدخول…";
@@ -184,7 +184,7 @@ async function logout(){try{await sb.auth.signOut();}catch(e){} LS.set(CK,null);
 
 /* ---------- list ---------- */
 function shell(){
-  $("#app").innerHTML='<header><div class="hrow"><h1>موردو الجملة</h1><button class="chip" id="more" aria-label="المزيد">⋯</button></div><div id="sync"></div>'
+  $("#app").innerHTML='<header><div class="hrow"><h1>🏭 موردو الجملة</h1><button class="chip" id="more" aria-label="المزيد">⋯</button></div><div id="sync"></div>'
    +'<input id="q" class="search" type="search" placeholder="بحث بالاسم أو الرقم أو الموظف أو المنطقة" value="'+esc(S.q)+'">'
    +'<div class="chips" id="chips"></div></header><main><div id="inst"></div><div class="stats" id="stats"></div><div id="list"></div>'
    +'<div class="tools"><button id="csv">تصدير Excel</button><button id="refresh">تحديث</button></div><div class="info" style="text-align:center">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></main>'
@@ -377,7 +377,7 @@ const installed=()=>isStandalone()||!!LS.get("sup-installed",0);
 function instBanner(){
   const el=$("#inst"); if(!el) return;
   if(installed()||LS.get(IK,0)){el.innerHTML="";return;}
-  el.innerHTML='<div class="inst"><img src="../icon-192.png" alt=""><div><b>ثبّت التطبيق على جهازك</b>يفتح بضغطة من الشاشة الرئيسية ويعمل بدون إنترنت داخل السوق</div><button class="btn p" data-inst="1">تثبيت</button><button class="x" data-instx="1" aria-label="إخفاء">×</button></div>';
+  el.innerHTML='<div class="inst"><img src="icon-192.png" alt=""><div><b>ثبّت التطبيق على جهازك</b>يفتح بضغطة من الشاشة الرئيسية ويعمل بدون إنترنت داخل السوق</div><button class="btn p" data-inst="1">تثبيت</button><button class="x" data-instx="1" aria-label="إخفاء">×</button></div>';
 }
 function doInstall(){
   if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;
@@ -424,3 +424,4 @@ if("serviceWorker" in navigator) window.addEventListener("load",()=>{navigator.s
 boot();
 })();
 </script></body></html>
+
