@@ -84,6 +84,12 @@ textarea.inp{min-height:80px;resize:vertical}
 .login img{width:72px;height:72px;border-radius:16px}
 .login .inp{margin-top:10px;text-align:start}
 .err{color:var(--red);font-size:14px;margin-top:8px}
+.inst{display:flex;align-items:center;gap:10px;background:var(--blue-s);border-radius:14px;padding:10px 12px;margin-top:10px}
+.inst img{width:40px;height:40px;border-radius:9px;flex:none}
+.inst div{flex:1;min-width:0;font-size:14px}.inst b{display:block;font-size:15px}
+.inst .btn{flex:none;padding:8px 12px}.inst .x{border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;padding:0 4px;flex:none}
+.steps{margin:0;padding-inline-start:22px;line-height:2}
+.menu .btn{display:block;width:100%;text-align:start;margin-top:8px;padding:13px 14px;background:var(--card)}
 #toast{position:fixed;bottom:90px;left:0;right:0;display:flex;justify-content:center;z-index:40;pointer-events:none}
 #toast div{background:rgba(28,28,30,.92);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;max-width:90%}
 </style></head><body>
@@ -93,7 +99,7 @@ textarea.inp{min-height:80px;resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-11-30.1";
+const APP_VERSION="2026-11-30.2";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -180,13 +186,14 @@ async function logout(){try{await sb.auth.signOut();}catch(e){} LS.set(CK,null);
 function shell(){
   $("#app").innerHTML='<header><div class="hrow"><h1>موردو الجملة</h1><button class="chip" id="more" aria-label="المزيد">⋯</button></div><div id="sync"></div>'
    +'<input id="q" class="search" type="search" placeholder="بحث بالاسم أو الرقم أو الموظف أو المنطقة" value="'+esc(S.q)+'">'
-   +'<div class="chips" id="chips"></div></header><main><div class="stats" id="stats"></div><div id="list"></div>'
+   +'<div class="chips" id="chips"></div></header><main><div id="inst"></div><div class="stats" id="stats"></div><div id="list"></div>'
    +'<div class="tools"><button id="csv">تصدير Excel</button><button id="refresh">تحديث</button></div><div class="info" style="text-align:center">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></main>'
    +'<button class="fab" id="add">+ مورد جديد</button>';
   setSync(S.net);
   $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();renderList();});
   $("#add").onclick=quickAdd; $("#csv").onclick=exportCsv; $("#refresh").onclick=async()=>{toast("جارٍ التحديث…");await load();render();};
-  $("#more").onclick=()=>{ if(confirm("تسجيل الخروج من تطبيق الموردين؟")) logout(); };
+  $("#more").onclick=openMenu; instBanner();
+  $("#inst").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.inst)doInstall();if(b.dataset.instx){LS.set(IK,1);instBanner();toast("يمكنك التثبيت لاحقاً من زر ⋯ أعلى الشاشة");}});
   $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;S.f=b.dataset.f;render();});
   $("#chips").addEventListener("change",e=>{if(e.target.id==="fb")S.brand=e.target.value;if(e.target.id==="fc")S.cat=e.target.value;if(e.target.id==="fs"){S.sort=e.target.value;if(S.sort==="near")locate(p=>{S.pos=p;renderList();});}renderList();});
   $("#list").addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest("[data-id]");if(c)openSup(c.dataset.id);});
@@ -356,6 +363,46 @@ function wire(ed){
     if(b.dataset.delst!=null){if(!confirm("حذف هذا الموظف؟"))return;change(x=>{x.staff.splice(+b.dataset.delst,1);},true);return;}
     if(b.dataset.loc){b.textContent="📍 جارٍ تحديد موقعك…";locate(p=>{change(x=>{x.lat=p.lat;x.lng=p.lng;x.map_url="https://maps.google.com/?q="+p.lat+","+p.lng;},true);toast("حُفظ الموقع (الدقة "+p.acc+" م)");},()=>drawEd());return;}
     if(b.dataset.del){if(!confirm("حذف «"+r.name+"» من القائمة؟"))return;change(x=>{x.deleted=true;});clearTimeout(saveT);put(JSON.parse(JSON.stringify(S.cur)));toast("حُذف المورد");closeSheet();return;}
+  });
+}
+
+/* ---------- install: a banner while the app is not installed on this device; once dismissed it stays in the ⋯ menu ---------- */
+const IK="sup-inst-hide";
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(S.loaded)instBanner();});
+window.addEventListener("appinstalled",()=>{LS.set("sup-installed",1);deferredPrompt=null;if(S.loaded)instBanner();toast("ثُبّت التطبيق ✓");});
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const installed=()=>isStandalone()||!!LS.get("sup-installed",0);
+function instBanner(){
+  const el=$("#inst"); if(!el) return;
+  if(installed()||LS.get(IK,0)){el.innerHTML="";return;}
+  el.innerHTML='<div class="inst"><img src="../icon-192.png" alt=""><div><b>ثبّت التطبيق على جهازك</b>يفتح بضغطة من الشاشة الرئيسية ويعمل بدون إنترنت داخل السوق</div><button class="btn p" data-inst="1">تثبيت</button><button class="x" data-instx="1" aria-label="إخفاء">×</button></div>';
+}
+function doInstall(){
+  if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;
+    /* the browser may refuse its own install window (it then rejects): show the steps instead */
+    Promise.resolve().then(()=>p.prompt()).then(()=>p.userChoice).then(c=>{if(c&&c.outcome==="accepted")LS.set("sup-installed",1);instBanner();}).catch(()=>{deferredPrompt=p;installSteps();});
+    return;}
+  installSteps();
+}
+function installSteps(){
+  const ua=navigator.userAgent, ios=isIOS(), iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua), edge=/Edg\//.test(ua), android=/android/i.test(ua);
+  let steps;
+  if(iosOther) steps=['انسخ الرابط وافتحه في <b>Safari</b> (التثبيت على الآيفون يعمل من Safari فقط)','<button class="btn" id="cp-link">نسخ الرابط</button>'];
+  else if(ios) steps=['اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى) أسفل الشاشة','انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>','اضغط <b>إضافة</b>'];
+  else if(android) steps=['اضغط القائمة <b>⋮</b> أعلى المتصفح','اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>'];
+  else if(edge) steps=['اضغط <b>⋯</b> أعلى المتصفح','اختر <b>التطبيقات ← تثبيت هذا الموقع كتطبيق</b>'];
+  else steps=['اضغط أيقونة <b>التثبيت</b> في شريط العنوان (شاشة صغيرة بسهم)','أو من القائمة <b>⋮</b> اختر <b>«حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق»</b>'];
+  openSheet("تثبيت التطبيق",'<div class="grp"><ol class="steps">'+steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><div class="help">بعد التثبيت افتحه مرة وأنت متصل بالإنترنت ليعمل بعدها بدون شبكة.</div></div>',root=>{
+    const c=$("#cp-link",root); if(c) c.onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split("#")[0]);toast("نُسخ الرابط");}catch(e){toast(location.href);}};
+  });
+}
+function openMenu(){
+  openSheet("المزيد",'<div class="menu">'+(installed()?'':'<button class="btn" data-m="inst">📲 تثبيت التطبيق على هذا الجهاز</button>')
+    +'<button class="btn" data-m="csv">⬇️ تصدير Excel</button><button class="btn d" data-m="out">تسجيل الخروج</button><div class="info" style="text-align:center;margin-top:12px">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></div>',root=>{
+    root.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
+      if(m==="inst")doInstall(); else if(m==="csv"){closeSheet();exportCsv();} else if(m==="out"&&confirm("تسجيل الخروج من تطبيق الموردين؟"))logout();});
   });
 }
 
