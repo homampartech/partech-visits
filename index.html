@@ -402,7 +402,7 @@ select.input{appearance:auto}
 /* ---- Supabase project (public URL + publishable key; access is enforced by row-level security) ---- */
 const SUPABASE_URL = "https://hcjarrtpnbxjndrfiskk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
-const APP_VERSION="2026-11-25.2"; /* bump on every deploy: devices compare it with the live index.html and offer an update button */
+const APP_VERSION="2026-12-04.1"; /* bump on every deploy: devices compare it with the live index.html and offer an update button */
 </script>
 <script>
 (function(){
@@ -2320,6 +2320,7 @@ function openCustomerForm(id, opt){
    +'<div class="field"><label for="cf-ftype">نوع المنشأة</label><select id="cf-ftype" class="input">'+FTYPES.map(t=>'<option'+(ftName(f0.type)===t[0]?" selected":"")+'>'+t[0]+'</option>').join("")+'</select></div>'
    +f("area","المنطقة",f0.area,'list="cf-areas" placeholder="علي بن علي، أم الحمام…"')+'<datalist id="cf-areas">'+areas.map(a=>'<option value="'+esc(a)+'">').join("")+'</datalist>'
    +f("location","الموقع على الخريطة (اختياري)",f0.location,'dir="ltr" placeholder="رابط Google Maps"')
+   +'<div class="field"><button type="button" class="btn sm" id="cf-locate">📍 التقاط موقعي الحالي</button><span class="help" id="cf-locline"></span></div>'
    +'<div class="row grow">'+f("branches","عدد الفروع",f0.branches,'type="number" min="1" inputmode="numeric"')+f("fleet","حجم الأسطول (سيارات)",f0.fleet,'type="number" min="0" inputmode="numeric"')+'</div>'
    +'<div class="field"><label for="cf-note">ملاحظة عامة</label><textarea id="cf-note" class="input" placeholder="أي معلومة ثابتة عن العميل">'+esc(c.note||"")+'</textarea></div><div class="err" id="cf-err" hidden></div>';
   openSheet({
@@ -2327,9 +2328,19 @@ function openCustomerForm(id, opt){
     foot:'<button class="btn primary" id="cf-save">حفظ</button><button class="btn" data-act="close-sheet">إلغاء</button>',
     mount(){
       const findFac=n=>[...S.facilities.values()].find(x=>normName(x.name)===normName(n));
+      /* location: a new customer captures the phone's position automatically (as long as the field is still empty and he has not typed a link); the button recaptures at any time, also when editing */
+      const grab=(auto)=>{ const ln=$("#cf-locline"), btn=$("#cf-locate"); if(!navigator.geolocation){ if(!auto) toast("الجهاز لا يدعم تحديد الموقع"); return; }
+        ln.textContent="جارٍ تحديد الموقع…"; btn.disabled=true;
+        navigator.geolocation.getCurrentPosition(p=>{ btn.disabled=false; const inp=$("#cf-location"); if(!inp) return;
+            if(auto&&inp.value.trim()){ ln.textContent=""; return; }
+            const la=p.coords.latitude.toFixed(6), lo=p.coords.longitude.toFixed(6); inp.value="https://maps.google.com/?q="+la+","+lo; ln.textContent="تم التقاط الموقع ✓ (الدقة "+Math.round(p.coords.accuracy)+" م). امسح الحقل إن لم تكن عند المنشأة الآن."; },
+          e=>{ btn.disabled=false; ln.textContent=auto?"":(e.code===1?"اسمح للتطبيق بالوصول إلى الموقع من إعدادات المتصفح":"تعذّر تحديد الموقع، حاول مرة أخرى"); },
+          {enableHighAccuracy:true,timeout:20000,maximumAge:30000}); };
+      $("#cf-locate").addEventListener("click",()=>grab(false));
+      if(!id&&!f0.location) grab(true);
       $("#cf-fname").addEventListener("input",()=>{
         const x=findFac($("#cf-fname").value), h=$("#cf-fhelp");
-        if(x){ $("#cf-ftype").value=ftName(x.type); $("#cf-area").value=x.area; $("#cf-location").value=x.location; $("#cf-branches").value=x.branches; $("#cf-fleet").value=x.fleet; h.textContent="منشأة موجودة، ستُضاف هذا الشخص إليها."; } else h.textContent="";
+        if(x){ $("#cf-ftype").value=ftName(x.type); $("#cf-area").value=x.area; if(x.location) $("#cf-location").value=x.location; $("#cf-branches").value=x.branches; $("#cf-fleet").value=x.fleet; h.textContent="منشأة موجودة، ستُضاف هذا الشخص إليها."; } else h.textContent="";
       });
       $("#cf-save").addEventListener("click",async()=>{
         const g=k=>$("#cf-"+k).value.trim(), e=$("#cf-err"), miss=[];
